@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- README only: the example wrapped to read on a phone
+  without scrolling sideways, and it drives the handler
+  so it compiles as written; the Go version it needs;
+  "a single-span `Range`" for what was "one byte".
+
 ## v0.1.0
 
 - First release: `Spaces` (in-memory S3 behind httptest), `Outside`
