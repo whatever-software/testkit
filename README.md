@@ -11,22 +11,32 @@ running a service on your own machine.
 go get github.com/whatever-software/testkit@v0.1.0
 ```
 
+Go 1.25 or newer.
+
 ## Example
 
 ```go
 func TestSave(t *testing.T) {
-	s3 := testkit.NewSpaces(t)       // stops when the test ends
-	out := testkit.NewOutside()      // Slack, Resend, Discord
+  // stops when the test ends
+  s3 := testkit.NewSpaces(t)
+  // Slack, Resend, Discord
+  out := testkit.NewOutside()
 
-	app := NewApp(s3.Client(), out.Client())
-	// ... drive app's handler with httptest ...
+  app := NewApp(s3.Client(),
+    out.Client())
+  app.ServeHTTP(
+    httptest.NewRecorder(),
+    httptest.NewRequest(
+      "POST", "/save", nil))
 
-	if _, ok := s3.Get("app/saved.json"); !ok {
-		t.Fatal("nothing saved")
-	}
-	testkit.WaitFor(t, "the email", func() bool {
-		return len(out.Mails()) == 1
-	})
+  _, ok := s3.Get("app/saved.json")
+  if !ok {
+    t.Fatal("nothing saved")
+  }
+  testkit.WaitFor(t, "the email",
+    func() bool {
+      return len(out.Mails()) == 1
+    })
 }
 ```
 
@@ -35,7 +45,7 @@ func TestSave(t *testing.T) {
 - `Spaces`: path-style S3 behind `httptest`
   (aws-sdk-go v1 client from `Client()`). PUT, GET,
   HEAD, DELETE, ListObjectsV2 with real paging,
-  `delimiter` and `CommonPrefixes`, one byte `Range`,
+  `delimiter` and `CommonPrefixes`, a single-span `Range`,
   `If-None-Match: *` (412). Any bucket name; all share
   one set of objects. `RefusePuts`, `IgnoreIfNoneMatch`,
   `Asked`, `Served` for failure and cost tests.
