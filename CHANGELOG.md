@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Tests only: `Spaces.PutJSON` and `Spaces.URL` have a test
+  of their own.
 - README only: the example wrapped to read on a phone
   without scrolling sideways, and it drives the handler
   so it compiles as written; the Go version it needs;

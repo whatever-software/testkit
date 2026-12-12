@@ -9,6 +9,8 @@ import (
 
 	"github.com/aws/aws-sdk-go/aws"
 	"github.com/aws/aws-sdk-go/aws/awserr"
+	"github.com/aws/aws-sdk-go/aws/credentials"
+	"github.com/aws/aws-sdk-go/aws/session"
 	awss3 "github.com/aws/aws-sdk-go/service/s3"
 )
 
@@ -172,5 +174,24 @@ func TestSpacesConditionalAndRefusedPuts(t *testing.T) {
 	}
 	if fmt.Sprint(s.Keys("")) != "[once yes/x]" {
 		t.Fatalf("keys %v", s.Keys(""))
+	}
+}
+
+// PutJSON seeds an object the code under test reads, and URL is the
+// endpoint for a client built by hand.
+func TestSpacesSeedsJSONForAClientBuiltOnItsURL(t *testing.T) {
+	s := NewSpaces(t)
+	s.PutJSON(t, "app/config.json", map[string]int{"n": 2})
+	sess := session.Must(session.NewSession(&aws.Config{
+		Region: aws.String("us-east-1"), Endpoint: aws.String(s.URL()), S3ForcePathStyle: aws.Bool(true),
+		Credentials: credentials.NewStaticCredentials("k", "s", ""),
+	}))
+	out, err := awss3.New(sess).GetObject(&awss3.GetObjectInput{Bucket: aws.String("any"), Key: aws.String("app/config.json")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, _ := io.ReadAll(out.Body)
+	if string(body) != `{"n":2}` {
+		t.Fatalf("got %q", body)
 	}
 }
